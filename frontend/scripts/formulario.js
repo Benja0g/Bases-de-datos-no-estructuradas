@@ -6,7 +6,7 @@ function validarFormulario() {
     const nombre = document.getElementById('inputNombre')
     const rut = document.getElementById('inputRut')
     const correo = document.getElementById('inputEmail')
-    const celular = document.getElementById('inputCelular')
+    const Telefono = document.getElementById('Telefono')
     const fechaNac = document.getElementById('inputNacimiento')
     const nacionalidad = document.getElementById('selectNacionalidad')
     const contrasena = document.getElementById('inputContrasena')
@@ -163,11 +163,12 @@ async function cargarPaises() {
     try {
         const respuesta = await fetch('http://localhost:3000/obtenerPaises');
         if (respuesta.ok) {
-            const paises = await respuesta.json();
+            const datos = await respuesta.json();
+            const paisesArray = datos.paises || datos;
 
             const select = document.getElementById('selectNacionalidad');
 
-            paises.forEach(pais => {
+            paisesArray.forEach(pais => {
                 const option = document.createElement('option');
                 option.value = pais.iso2;
                 option.textContent = pais.nombre;
@@ -175,4 +176,125 @@ async function cargarPaises() {
             });
         }
     } catch (error) { console.log('Error al cargar la data de paises:', error) }
-};
+}
+
+/**
+ * Envía el formulario de registro de usuarios
+ */
+async function enviarFormulario() {
+    const nombre = document.getElementById('inputNombre').value.trim();
+    const rut = document.getElementById('inputRut').value.trim();
+    const correo = document.getElementById('inputCorreo').value.trim().toLowerCase();
+    const telefono = document.getElementById('inputTelefono').value.trim();
+    const fechaNacimiento = document.getElementById('inputNacimiento').value;
+    const nacionalidad = document.getElementById('selectNacionalidad').value;
+    const genero = document.getElementById('selectGenero').value;
+    const contrasena = document.getElementById('inputContrasena').value;
+    const confirmarContrasena = document.getElementById('inputConfirmContrasena').value;
+    const comuna = document.getElementById('inputComuna').value.trim();
+    const calle = document.getElementById('inputCalle').value.trim();
+    const numero = document.getElementById('inputNumero').value.trim();
+    const departamento = document.getElementById('inputDepartamento').value.trim();
+
+    // Validaciones básicas
+    if (!nombre || nombre.length < 3) {
+        mostrarMensaje('El nombre debe tener mínimo 3 caracteres', 'danger');
+        return;
+    }
+    if (!rut || !/^\d{1,2}\.\d{3}\.\d{3}-[\dkK]$/.test(rut)) {
+        mostrarMensaje('El RUT debe tener formato XX.XXX.XXX-X o similar', 'danger');
+        return;
+    }
+    if (!correo || !correo.includes('@')) {
+        mostrarMensaje('El correo electrónico es inválido', 'danger');
+        return;
+    }
+    if (!fechaNacimiento) {
+        mostrarMensaje('La fecha de nacimiento es requerida', 'danger');
+        return;
+    }
+    if (!nacionalidad) {
+        mostrarMensaje('La nacionalidad es requerida', 'danger');
+        return;
+    }
+    if (!genero) {
+        mostrarMensaje('El género es requerido', 'danger');
+        return;
+    }
+    if (!contrasena || contrasena.length < 6) {
+        mostrarMensaje('La contraseña debe tener mínimo 6 caracteres', 'danger');
+        return;
+    }
+    if (contrasena !== confirmarContrasena) {
+        mostrarMensaje('Las contraseñas no coinciden', 'danger');
+        return;
+    }
+    if (!comuna || !calle || !numero) {
+        mostrarMensaje('Los campos de dirección son requeridos', 'danger');
+        return;
+    }
+
+    // Construir objeto usuario
+    const datosUsuario = {
+        nombre,
+        rut,
+        correo,
+        telefono: telefono || undefined,  // Si está vacío, no enviar
+        fechaNacimiento,
+        nacionalidad,
+        genero,
+        contrasena,
+        direccion: {
+            comuna,
+            calle,
+            numero,
+            departamento: departamento || ''
+        }
+    };
+
+    try {
+        const respuesta = await fetch('http://localhost:3000/guardarUsuario', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(datosUsuario)
+        });
+
+        const resultado = await respuesta.json();
+
+        if (respuesta.ok) {
+            mostrarMensaje('✓ Usuario registrado exitosamente', 'success');
+            // Limpiar formulario
+            document.getElementById('formularioRegistro').reset();
+            // Redirigir a datos después de 2 segundos
+            setTimeout(() => {
+                window.location.href = './datos.html';
+            }, 2000);
+        } else {
+            mostrarMensaje('Error: ' + (resultado.mensaje || 'No se pudo registrar el usuario'), 'danger');
+        }
+    } catch (error) {
+        console.error('Error:', error);
+        mostrarMensaje('Error de conexión con el servidor', 'danger');
+    }
+}
+
+/**
+ * Muestra un mensaje de confirmación o error
+ */
+function mostrarMensaje(mensaje, tipo) {
+    const divMensaje = document.getElementById('mensajeFormulario');
+    const textoMensaje = document.getElementById('textoMensaje');
+
+    divMensaje.className = `alert alert-${tipo} alert-dismissible fade show`;
+    textoMensaje.textContent = mensaje;
+    divMensaje.style.display = 'block';
+
+    // Auto-hide después de 5 segundos si es success
+    if (tipo === 'success') {
+        setTimeout(() => {
+            divMensaje.style.display = 'none';
+        }, 5000);
+    }
+}

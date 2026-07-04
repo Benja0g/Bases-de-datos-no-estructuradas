@@ -497,6 +497,7 @@ button,
 [type=reset],
 [type=submit] {
   -webkit-appearance: button;
+  appearance: button;
 }
 button:not(:disabled),
 [type=button]:not(:disabled),
@@ -554,6 +555,7 @@ legend + * {
 
 [type=search] {
   -webkit-appearance: textfield;
+  appearance: textfield;
   outline-offset: -2px;
 }
 [type=search]::-webkit-search-cancel-button {
@@ -579,11 +581,13 @@ legend + * {
 
 ::-webkit-file-upload-button {
   font: inherit;
+  appearance: button;
   -webkit-appearance: button;
 }
 
 ::file-selector-button {
   font: inherit;
+  appearance: button;
   -webkit-appearance: button;
 }
 
@@ -2422,7 +2426,6 @@ textarea.form-control-lg {
   background-size: contain;
   border: none;
   -webkit-print-color-adjust: exact;
-  color-adjust: exact;
   print-color-adjust: exact;
 }
 .form-check-input[type=checkbox] {
